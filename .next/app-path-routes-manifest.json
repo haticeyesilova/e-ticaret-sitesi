@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/cart/route": "/api/cart",
+  "/api/health/route": "/api/health",
+  "/api/orders/[id]/route": "/api/orders/[id]",
+  "/api/orders/route": "/api/orders",
+  "/api/products-detail/route": "/api/products-detail",
+  "/api/products/route": "/api/products",
+  "/checkout/page": "/checkout",
+  "/orders/[id]/page": "/orders/[id]",
+  "/orders/page": "/orders",
+  "/page": "/",
+  "/products/[id]/page": "/products/[id]"
+}
