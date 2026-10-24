@@ -1,16 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useCart } from "@/store/CartContext";
 import { useAuth } from "@/store/AuthContext";
+import SearchBar from "@/components/SearchBar";
 
 export default function Navbar() {
   const { count, open } = useCart();
   const { user, loading, openAuth, logout } = useAuth();
-  const [q, setQ] = useState("");
   const [menu, setMenu] = useState(false);
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  // Arama metnini URL'den oku (kategori linklerine tıklayınca kaybolmasın).
+  const q = searchParams.get("q") ?? "";
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/90 text-white backdrop-blur">
@@ -19,15 +21,10 @@ export default function Navbar() {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-base shadow-lg">◈</span>
           HTC<span className="bg-gradient-to-r from-amber-300 to-rose-300 bg-clip-text text-transparent">Market</span>
         </Link>
-        <form
-          className="mx-auto hidden w-full max-w-md items-center gap-2 sm:flex"
-          onSubmit={(e) => { e.preventDefault(); router.push(q ? `/?q=${encodeURIComponent(q)}` : "/"); }}
-        >
-          <input
-            value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ürün ara… (kulaklık, kahve)"
-            className="w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-sm outline-none placeholder:text-slate-400 focus:border-amber-400/60"
-          />
-        </form>
+        <SearchBar
+          initialQuery={q}
+          className="mx-auto hidden w-full max-w-md sm:block"
+        />
         <nav className="ml-auto flex items-center gap-1.5 text-sm font-semibold">
           <Link href="/orders" className="hidden rounded-xl px-3 py-2 text-slate-300 transition hover:bg-white/10 hover:text-white sm:block">Siparişlerim</Link>
           <button onClick={open} className="relative rounded-xl bg-white px-4 py-2 font-bold text-slate-950 shadow transition hover:-translate-y-0.5">
@@ -85,6 +82,10 @@ export default function Navbar() {
             </>
           )}
         </nav>
+      </div>
+      {/* Mobil arama satırı */}
+      <div className="px-4 pb-3 sm:hidden">
+        <SearchBar initialQuery={q} />
       </div>
     </header>
   );

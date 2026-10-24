@@ -1,5 +1,6 @@
 import Link from "next/link";
 import OrderStatusBadge from "@/components/OrderStatusBadge";
+import OrderDate from "@/components/OrderDate";
 import { query } from "@/lib/db";
 import { tl } from "@/lib/shop";
 
@@ -22,7 +23,7 @@ export default async function OrdersPage() {
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 text-xl">📦</span>
               <div className="flex-1">
                 <p className="font-extrabold">Sipariş #{o.id}</p>
-                <p className="text-xs text-slate-500">{new Date(o.created_at).toLocaleString("tr-TR")}</p>
+                <p className="text-xs text-slate-500"><OrderDate value={o.created_at} /></p>
               </div>
               <p className="font-extrabold">{tl(o.total)}</p>
               <OrderStatusBadge status={o.status} />

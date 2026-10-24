@@ -36,7 +36,14 @@ export function calcTotals(subtotal: number, couponRate = 0) {
 
 export function tl(n: number | string): string {
   const v = typeof n === "string" ? Number(n) : n;
-  return `₺${v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (!Number.isFinite(v)) return "₺0,00";
+  // toLocaleString bilinçli kullanılmıyor: Node (server) ile tarayıcı (client)
+  // ICU farkları hydration mismatch üretiyordu. Manuel format her yerde aynı.
+  const neg = v < 0;
+  const fixed = Math.abs(v).toFixed(2); // "1234.50"
+  const [intPart, decPart] = fixed.split(".");
+  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${neg ? "-" : ""}₺${grouped},${decPart}`;
 }
 
 export const STATUS_TR: Record<string, string> = {

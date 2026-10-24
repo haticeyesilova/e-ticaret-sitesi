@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import CartDrawer from "@/components/CartDrawer";
@@ -13,11 +14,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr">
-      <body>
+    <html lang="tr" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <AuthProvider>
           <CartProvider>
-            <Navbar />
+            <Suspense fallback={<div className="h-[61px] bg-slate-950" />}>
+              <Navbar />
+            </Suspense>
             <CartDrawer />
             <AuthModal />
             <div>{children}</div>
@@ -33,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
                 <div className="text-sm">
                   <p className="font-bold text-white">Güvenli alışveriş</p>
-                  <p className="mt-2 text-slate-400">Toplam backend'de hesaplanır, stok transaction ile korunur.</p>
+                  <p className="mt-2 text-slate-400">Toplam backend&apos;de hesaplanır, stok transaction ile korunur.</p>
                 </div>
               </div>
               <p className="border-t border-white/10 py-4 text-center text-xs text-slate-500">

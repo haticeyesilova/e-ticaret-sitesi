@@ -60,7 +60,7 @@ export default function CartDrawer() {
               onClick={() => { close(); router.push("/checkout"); }}
               className="mt-3 w-full rounded-xl bg-emerald-600 py-3 font-bold text-white shadow-lg transition hover:bg-emerald-700"
             >
-              Checkout'a Git →
+              Checkout&apos;a Git →
             </button>
           </div>
         )}

@@ -3,8 +3,8 @@ import HeroCarousel from "@/components/HeroCarousel";
 import ProductCard from "@/components/ProductCard";
 import Pagination from "@/components/Pagination";
 import Reveal from "@/components/Reveal";
-import { query } from "@/lib/db";
-import { CATEGORIES, type Product } from "@/lib/shop";
+import { searchProducts } from "@/lib/search";
+import { CATEGORIES } from "@/lib/shop";
 
 const CAT_META: Record<string, { icon: string; grad: string; desc: string }> = {
   All: { icon: "✨", grad: "from-slate-700 to-slate-900", desc: "Tümü" },
@@ -28,22 +28,12 @@ export default async function Home({
   const sp = await searchParams;
   const str = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const category = str(sp.category) ?? "All";
-  const q = str(sp.q) ?? "";
+  const q = (str(sp.q) ?? "").trim();
   const page = Math.max(1, Number(str(sp.page) ?? 1) || 1);
   const limit = 12;
 
-  const conds: string[] = [];
-  const params: unknown[] = [];
-  if (category !== "All") { params.push(category); conds.push(`category = $${params.length}`); }
-  if (q) { params.push(`%${q}%`); conds.push(`(name ILIKE $${params.length} OR description ILIKE $${params.length})`); }
-  const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
-  params.push(limit, (page - 1) * limit);
-  const { rows } = await query<Product & { total_count: string }>(
-    `SELECT *, COUNT(*) OVER() AS total_count FROM shop_products ${where} ORDER BY id LIMIT $${params.length - 1} OFFSET $${params.length}`,
-    params
-  );
-  const total = rows.length ? Number(rows[0].total_count) : 0;
-
+  // Fuse.js tabanlı arama: q doluysa kesin + bulanık sonuçlar birleştirilir.
+  const { data: rows, total } = await searchProducts({ q, category, page, limit });
   const base = (() => {
     const p = new URLSearchParams();
     if (category !== "All") p.set("category", category);
@@ -103,7 +93,25 @@ export default async function Home({
 
       {rows.length === 0 ? (
         <div className="mt-4 rounded-3xl border border-sky-200 bg-sky-50 p-10 text-center text-sky-900">
-          Sonuç bulunamadı. Farklı bir kelime dene ya da <Link href="/" className="font-bold underline">filtreleri temizle</Link>.
+          <p className="text-lg font-extrabold">Sonuç bulunamadı</p>
+          <p className="mt-1 text-sm">
+            Arama; yazım hatalarına ve Türkçe karakter farklarına duyarlıdır (örn. <b>kulaklik</b>). Yine de bulunamadıysa
+            filtreleri temizleyip tekrar dene.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {["kulaklik", "klavye", "ayakkabi", "kupa"].map((s) => (
+              <Link
+                key={s}
+                href={`/?q=${encodeURIComponent(s)}`}
+                className="rounded-full bg-white px-3 py-1.5 text-sm font-bold text-slate-700 shadow-sm hover:bg-sky-100"
+              >
+                {s}
+              </Link>
+            ))}
+            <Link href="/" className="rounded-full bg-sky-600 px-4 py-1.5 text-sm font-bold text-white shadow-sm hover:bg-sky-700">
+              filtreleri temizle
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">

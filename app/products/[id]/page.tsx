@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/store/CartContext";
 import ProductCard from "@/components/ProductCard";
@@ -7,14 +7,13 @@ import QtyStepper from "@/components/QtyStepper";
 import { tl, type Product } from "@/lib/shop";
 
 export default function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
-  const [id, setId] = useState<string | null>(null);
+  const { id } = use(params);
   const [p, setP] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [img, setImg] = useState(0);
   const [qty, setQty] = useState(1);
   const { add } = useCart();
 
-  useEffect(() => { params.then((v) => setId(v.id)); }, [params]);
   useEffect(() => {
     if (!id) return;
     fetch(`/api/products-detail?id=${id}`).then(async (r) => {

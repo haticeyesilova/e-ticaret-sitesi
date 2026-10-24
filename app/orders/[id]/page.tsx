@@ -1,5 +1,6 @@
 import Link from "next/link";
 import OrderStatusBadge from "@/components/OrderStatusBadge";
+import OrderDate from "@/components/OrderDate";
 import { query } from "@/lib/db";
 import { STATUS_TR, tl } from "@/lib/shop";
 
@@ -23,7 +24,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
         <h1 className="text-3xl font-extrabold">Sipariş #{o.id}</h1>
         <OrderStatusBadge status={o.status} />
       </div>
-      <p className="text-sm text-slate-500">{new Date(o.created_at).toLocaleString("tr-TR")} · {STATUS_TR[o.status]}</p>
+      <p className="text-sm text-slate-500"><OrderDate value={o.created_at} /> · {STATUS_TR[o.status]}</p>
 
       <div className="mt-4 flex items-center gap-1 rounded-2xl border bg-white p-4 shadow-sm">
         {FLOW.map((s, k) => {
