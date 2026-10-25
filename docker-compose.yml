@@ -1,0 +1,22 @@
+services:
+  eticaret:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: eticaret:latest
+    container_name: eticaret
+    restart: unless-stopped
+    ports:
+      - "3005:3005"
+    environment:
+      - NODE_ENV=production
+      - PORT=3005
+      - DATABASE_URL=${DATABASE_URL}
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3005/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
