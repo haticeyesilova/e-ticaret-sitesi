@@ -4,10 +4,12 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # ---- deps ----
+# NOT: npm ci, NODE_ENV=production iken devDependencies'i atlar.
+# --include=dev ile build icin gerekli paketler her zaman kurulur.
 FROM base AS deps
 RUN apk add --no-cache libc6-compat openssl
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --include=dev
 
 # ---- builder ----
 FROM base AS builder

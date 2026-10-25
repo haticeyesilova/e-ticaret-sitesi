@@ -4,6 +4,9 @@ import OrderDate from "@/components/OrderDate";
 import { query } from "@/lib/db";
 import { STATUS_TR, tl } from "@/lib/shop";
 
+// Build sirasinda prerender yapilmasin; DB'ye canli istekte baglanilsin.
+export const dynamic = "force-dynamic";
+
 const FLOW = ["pending", "paid", "shipped", "delivered"];
 
 export default async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {

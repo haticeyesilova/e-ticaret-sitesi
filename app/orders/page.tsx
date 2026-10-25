@@ -4,6 +4,9 @@ import OrderDate from "@/components/OrderDate";
 import { query } from "@/lib/db";
 import { tl } from "@/lib/shop";
 
+// Build sirasinda prerender yapilmasin; DB'ye canli istekte baglanilsin.
+export const dynamic = "force-dynamic";
+
 export default async function OrdersPage() {
   const { rows } = await query<{ id: number; total: string; status: string; created_at: string }>(
     "SELECT id, total, status, created_at FROM shop_orders WHERE user_id = $1 ORDER BY id DESC", ["demo-user-1"]
