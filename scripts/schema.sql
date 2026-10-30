@@ -38,6 +38,15 @@ CREATE TABLE IF NOT EXISTS shop_order_items (
   unit_price NUMERIC(10,2) NOT NULL CHECK (unit_price >= 0)
 );
 
+CREATE TABLE IF NOT EXISTS shop_favorites (
+  id SERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  product_id INT NOT NULL REFERENCES shop_products(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  UNIQUE(user_id, product_id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_shop_cart_user ON shop_cart_items(user_id);
+CREATE INDEX IF NOT EXISTS idx_shop_favorites_user ON shop_favorites(user_id);
 CREATE INDEX IF NOT EXISTS idx_shop_orders_user ON shop_orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_shop_products_category ON shop_products(category);

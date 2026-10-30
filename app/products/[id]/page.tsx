@@ -56,8 +56,8 @@ export default function ProductDetail({ params }: { params: Promise<{ id: string
           <p className="mt-3 text-sm text-slate-600">{p.description}</p>
           <div className="mt-4 flex items-center gap-3">
             <QtyStepper value={qty} onChange={(v) => setQty(Math.max(1, Math.min(v, p.stock || 1)))} />
-            <button disabled={out} onClick={() => add(p.id, qty).catch((e) => alert(String(e)))}
-              className="flex-1 rounded-xl bg-slate-950 py-3 font-bold text-white hover:bg-orange-600 disabled:bg-slate-300">
+            <button disabled={out} onClick={() => add(p.id, qty).catch(() => {})}
+              className="flex-1 cursor-pointer rounded-xl bg-slate-950 py-3 font-bold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-300">
               {out ? "Stok Yok" : "Sepete Ekle"}
             </button>
           </div>

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import OrderStatusBadge from "@/components/OrderStatusBadge";
 import OrderDate from "@/components/OrderDate";
 import { query } from "@/lib/db";
+import { getSessionUser } from "@/lib/auth";
 import { STATUS_TR, tl } from "@/lib/shop";
 
 // Build sirasinda prerender yapilmasin; DB'ye canli istekte baglanilsin.
@@ -11,10 +13,13 @@ const FLOW = ["pending", "paid", "shipped", "delivered"];
 
 export default async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const user = await getSessionUser();
+  if (!user) redirect("/orders");
+  const key = `user-${user.id}`;
   const { rows } = await query<Record<string, unknown>>(
-    "SELECT * FROM shop_orders WHERE id = $1 AND user_id = $2", [id, "demo-user-1"]
+    "SELECT * FROM shop_orders WHERE id = $1 AND user_id = $2", [id, key]
   );
-  if (!rows.length) return <main className="mx-auto max-w-3xl px-4 py-16 text-center">Sipariş bulunamadı.</main>;
+  if (!rows.length) return <main className="mx-auto max-w-3xl px-4 py-16 text-center">Sipariş bulunamadı. Başka bir hesaba ait olabilir.</main>;
   const o = rows[0] as { id: number; status: string; total: string; address: { name: string; city: string; line: string; phone: string }; coupon: string | null; created_at: string };
   const items = await query<{ product_id: number; name: string; qty: number; unit_price: string }>(
     "SELECT oi.product_id, p.name, oi.qty, oi.unit_price FROM shop_order_items oi JOIN shop_products p ON p.id = oi.product_id WHERE oi.order_id = $1", [id]
@@ -22,7 +27,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
-      <Link href="/orders" className="text-sm font-bold text-slate-500 hover:text-slate-900">← Siparişlerim</Link>
+      <Link href="/orders" className="cursor-pointer text-sm font-bold text-slate-500 transition hover:text-slate-900">← Siparişlerim</Link>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold">Sipariş #{o.id}</h1>
         <OrderStatusBadge status={o.status} />

@@ -18,7 +18,7 @@ export default function CartDrawer() {
       <aside className="absolute right-0 top-0 flex h-full w-full max-w-[400px] flex-col bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b px-5 py-4">
           <p className="text-lg font-extrabold">Sepetim ({state.items.length})</p>
-          <button onClick={close} className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold hover:bg-slate-200">✕</button>
+          <button onClick={close} className="cursor-pointer rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold transition hover:bg-slate-200">✕</button>
         </div>
         <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-5 py-3">
           {state.loading && <p className="mx-auto py-6 text-sm text-slate-400">Yükleniyor…</p>}
@@ -32,11 +32,11 @@ export default function CartDrawer() {
               <div className="flex-1">
                 <p className="text-sm font-bold">{i.name}</p>
                 <p className="text-xs text-slate-500">{tl(i.price)}</p>
-                <QtyStepper value={i.qty} onChange={(v) => setQty(i.product_id, v).catch((e) => alert(String(e)))} />
+                <QtyStepper value={i.qty} onChange={(v) => setQty(i.product_id, v).catch(() => {})} />
               </div>
               <div className="text-right">
                 <p className="font-extrabold">{tl(i.price * i.qty)}</p>
-                <button onClick={() => remove(i.product_id)} className="text-xs font-bold text-rose-600 hover:underline">Kaldır</button>
+                <button onClick={() => remove(i.product_id).catch(() => {})} className="cursor-pointer text-xs font-bold text-rose-600 hover:underline">Kaldır</button>
               </div>
             </div>
           ))}
@@ -58,7 +58,7 @@ export default function CartDrawer() {
             <div className="mt-1 flex justify-between text-xl font-extrabold"><span>Toplam</span><span>{tl(subtotal + shipping)}</span></div>
             <button
               onClick={() => { close(); router.push("/checkout"); }}
-              className="mt-3 w-full rounded-xl bg-emerald-600 py-3 font-bold text-white shadow-lg transition hover:bg-emerald-700"
+              className="mt-3 w-full cursor-pointer rounded-xl bg-emerald-600 py-3 font-bold text-white shadow-lg transition hover:bg-emerald-700"
             >
               Checkout&apos;a Git →
             </button>

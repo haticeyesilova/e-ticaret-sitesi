@@ -40,13 +40,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((d) => setUser(d.user ?? null))
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
-    const onRequired = (e: Event) => {
-      const mode = (e as CustomEvent).detail?.mode === "register" ? "register" : "login";
-      setMode(mode);
-      setModalOpen(true);
+    // Not: "auth:required" olayında modalı LoginRequiredModal açar;
+    // burası sadece kullanıcı bilgisini tazeler.
+    const onRefresh = () => {
+      fetch("/api/auth/session")
+        .then((r) => r.json())
+        .then((d) => setUser(d.user ?? null))
+        .catch(() => {});
     };
-    window.addEventListener("auth:required", onRequired);
-    return () => window.removeEventListener("auth:required", onRequired);
+    window.addEventListener("auth:refresh", onRefresh);
+    return () => window.removeEventListener("auth:refresh", onRefresh);
   }, []);
 
   const openAuth = useCallback((m: Mode = "login") => {
@@ -60,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
     setModalOpen(false);
     window.dispatchEvent(new Event("cart:refresh"));
+    window.dispatchEvent(new CustomEvent("toast:show", { detail: { message: `Hoş geldin, ${data.user.name}!`, kind: "success" } }));
   }, []);
 
   const register = useCallback(async (name: string, email: string, password: string) => {
@@ -67,12 +71,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
     setModalOpen(false);
     window.dispatchEvent(new Event("cart:refresh"));
+    window.dispatchEvent(new CustomEvent("toast:show", { detail: { message: "Kaydın oluştu, hoş geldin!", kind: "success" } }));
   }, []);
 
   const logout = useCallback(async () => {
     await api("/api/auth/session");
     setUser(null);
     window.dispatchEvent(new Event("cart:refresh"));
+    window.dispatchEvent(new CustomEvent("toast:show", { detail: { message: "Çıkış yapıldı, yine bekleriz.", kind: "info" } }));
   }, []);
 
   const value = useMemo(

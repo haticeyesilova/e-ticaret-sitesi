@@ -38,17 +38,31 @@ const Ctx = createContext<{
   subtotal: number; count: number;
 } | null>(null);
 
-async function api(path: string, init?: RequestInit) {
+async function api(path: string, init?: RequestInit, reason = "cart") {
   const res = await fetch(path, {
     ...init,
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
   if (res.status === 401) {
-    window.dispatchEvent(new CustomEvent("auth:required", { detail: { mode: "login" } }));
-    throw new Error("Önce giriş yap");
+    // Tarayıcı alert'i yerine uygulama içi modal: LoginRequiredModal dinler.
+    window.dispatchEvent(new CustomEvent("auth:required", { detail: { reason } }));
+    throw new Error("AUTH_REQUIRED");
   }
-  if (!res.ok) throw new Error((await res.text()).slice(0, 200));
+  if (!res.ok) {
+    const t = await res.text().catch(() => "");
+    try {
+      const j = JSON.parse(t);
+      throw new Error(j.error ?? "Sepet işlemi başarısız");
+    } catch (e) {
+      if (e instanceof Error && e.message !== t) throw e;
+      throw new Error(t.slice(0, 200) || "Sepet işlemi başarısız");
+    }
+  }
   return res.json();
+}
+
+function notify(message: string, kind: "success" | "error" | "info" = "info") {
+  window.dispatchEvent(new CustomEvent("toast:show", { detail: { message, kind } }));
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -62,6 +76,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
         type: "SET",
         items: (data.items ?? []).map((i: Record<string, unknown>) => ({ ...i, price: Number(i.price) })),
       });
+    } catch (e) {
+      if (e instanceof Error && e.message === "AUTH_REQUIRED") {
+        dispatch({ type: "SET", items: [] });
+        return;
+      }
+      throw e;
     } finally {
       dispatch({ type: "LOADING", value: false });
     }
@@ -75,18 +95,38 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const add = async (product_id: number, qty = 1) => {
-    await api("/api/cart", { method: "POST", body: JSON.stringify({ product_id, qty }) });
-    await refresh();
-    dispatch({ type: "OPEN" });
+    try {
+      await api("/api/cart", { method: "POST", body: JSON.stringify({ product_id, qty }) });
+      await refresh();
+      dispatch({ type: "OPEN" });
+      notify("Ürün sepete eklendi", "success");
+    } catch (e) {
+      if (e instanceof Error && e.message === "AUTH_REQUIRED") throw e;
+      notify(e instanceof Error ? e.message : "Sepete eklenemedi", "error");
+      throw e;
+    }
   };
   const setQty = async (product_id: number, qty: number) => {
     if (qty <= 0) return remove(product_id);
-    await api("/api/cart", { method: "PATCH", body: JSON.stringify({ product_id, qty }) });
-    await refresh();
+    try {
+      await api("/api/cart", { method: "PATCH", body: JSON.stringify({ product_id, qty }) });
+      await refresh();
+    } catch (e) {
+      if (e instanceof Error && e.message === "AUTH_REQUIRED") throw e;
+      notify(e instanceof Error ? e.message : "Adet güncellenemedi", "error");
+      throw e;
+    }
   };
   const remove = async (product_id: number) => {
-    await api(`/api/cart?product_id=${product_id}`, { method: "DELETE" });
-    await refresh();
+    try {
+      await api(`/api/cart?product_id=${product_id}`, { method: "DELETE" });
+      await refresh();
+      notify("Ürün sepetten kaldırıldı", "info");
+    } catch (e) {
+      if (e instanceof Error && e.message === "AUTH_REQUIRED") throw e;
+      notify(e instanceof Error ? e.message : "Ürün kaldırılamadı", "error");
+      throw e;
+    }
   };
 
   const subtotal = useMemo(

@@ -33,9 +33,14 @@ export default function CheckoutWizard() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ address: addr, coupon: couponRate > 0 ? coupon.trim().toUpperCase() : null }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        window.dispatchEvent(new CustomEvent("auth:required", { detail: { reason: "checkout" } }));
+        throw new Error("Siparişi tamamlamak için giriş yapmalısın.");
+      }
       if (!res.ok) throw new Error(data.error ?? "Sipariş oluşturulamadı");
       await refresh();
+      window.dispatchEvent(new CustomEvent("toast:show", { detail: { message: `Siparişin alındı! Sipariş #${data.id} hesabına kaydedildi.`, kind: "success" } }));
       router.push(`/orders/${data.id}`);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Hata");
